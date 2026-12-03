@@ -4,42 +4,51 @@ Panduan *copy-paste* PowerShell + FTK Imager untuk akuisisi **dead / off** (medi
  
 > **Cara pakai singkat:** jalankan Langkah 1 s.d. 13 **berurutan**, di **satu jendela PowerShell yang sama** (jangan ditutup). Blok kode cukup di-*copy* utuh, di-*paste* ke PowerShell, lalu tekan **Enter**. Langkah yang dikerjakan di **FTK Imager** (GUI) ditandai 🖱️ dan disajikan sebagai tabel isian.
  
-> Disusun oleh **Direktorat Penelusuran dan Pengamanan Aset** berdasarkan SKKNI Kepmenaker No. 47 Tahun 2022, Unit 007 dan 011. Skenario contoh: perkara **DF-001**, barang bukti **BE-003-USB01**.
+| Identitas dokumen | |
+|---|---|
+| Penyusun | Direktorat Penelusuran dan Pengamanan Aset |
+| Jenis akuisisi | *Dead acquisition* — media sudah terlepas dan tidak menyala (*off*) |
+| Sumber materi | Modul 2B Praktikum Forensic Disk Imaging (Program Pelatihan Forensik Digital) |
+| Acuan kompetensi | SKKNI Kepmenaker No. 47 Tahun 2022 (Forensik Digital), Unit 007 dan 011 |
+| Skenario contoh | Perkara **DF-001**, barang bukti **BE-003-USB01** |
+| Seri panduan | [AkuisisiBE](https://github.com/FraimDinan/AkuisisiBE) — *live response* · [AkuisisiDisk](https://github.com/FraimDinan/AkuisisiDisk) — *dead acquisition / disk imaging* |
+| Versi | 1.1 — 3 Desember 2026 (penyeragaman format seri) |
  
 ---
  
 ## Daftar Isi
  
 1. [Prinsip Dasar](#prinsip-dasar)
-2. [Skenario Latihan DF-001](#skenario-latihan-df-001)
-3. [Persiapan](#persiapan)
-4. [Langkah 1 — Buka PowerShell sebagai Administrator](#langkah-1--buka-powershell-sebagai-administrator)
-5. [Langkah 2 — Isi Variabel Perkara & Fungsi Bantu](#langkah-2--isi-variabel-perkara--fungsi-bantu)
-6. [Langkah 3 — Buat Struktur Folder & Mulai Perekaman](#langkah-3--buat-struktur-folder--mulai-perekaman)
-7. [Langkah 4 — Hash Tools (FTK Imager)](#langkah-4--hash-tools-ftk-imager)
-8. [Langkah 5 — Write Protection (Sebelum Media Sumber Dihubungkan)](#langkah-5--write-protection-sebelum-media-sumber-dihubungkan)
-9. [Langkah 6 — Hubungkan & Identifikasi Media Sumber](#langkah-6--hubungkan--identifikasi-media-sumber)
-10. [Langkah 7 — Physical Imaging RAW/DD](#langkah-7--physical-imaging-rawdd)
-11. [Langkah 8 — Physical Imaging E01](#langkah-8--physical-imaging-e01)
-12. [Langkah 9 — Logical Acquisition AD1](#langkah-9--logical-acquisition-ad1)
-13. [Langkah 10 — Pemeriksaan Awal & Ekspor File](#langkah-10--pemeriksaan-awal--ekspor-file)
-14. [Langkah 11 — Hash Manifest](#langkah-11--hash-manifest)
-15. [Langkah 12 — Salinan Master & Working + Verifikasi](#langkah-12--salinan-master--working--verifikasi)
-16. [Langkah 13 — Finalisasi](#langkah-13--finalisasi)
-17. [Referensi Cepat: Format & Verifikasi](#referensi-cepat-format--verifikasi)
-18. [Struktur Hasil Akhir](#struktur-hasil-akhir)
-19. [Formulir](#formulir)
-20. [Pemecahan Masalah](#pemecahan-masalah)
-21. [Perbaikan dari Skrip Modul](#perbaikan-dari-skrip-modul)
-22. [Evaluasi & Knowledge Check](#evaluasi--knowledge-check)
-23. [Dasar Hukum & Standar](#dasar-hukum--standar)
+2. [Arti Label & Simbol](#arti-label--simbol)
+3. [Skenario Latihan DF-001](#skenario-latihan-df-001)
+4. [Persiapan](#persiapan)
+5. [Langkah 1 — Buka PowerShell sebagai Administrator](#langkah-1--buka-powershell-sebagai-administrator)
+6. [Langkah 2 — Isi Variabel Perkara & Fungsi Bantu](#langkah-2--isi-variabel-perkara--fungsi-bantu)
+7. [Langkah 3 — Buat Struktur Folder & Mulai Perekaman](#langkah-3--buat-struktur-folder--mulai-perekaman)
+8. [Langkah 4 — Hash Tools (FTK Imager)](#langkah-4--hash-tools-ftk-imager)
+9. [Langkah 5 — Write Protection (Sebelum Media Sumber Dihubungkan)](#langkah-5--write-protection-sebelum-media-sumber-dihubungkan)
+10. [Langkah 6 — Hubungkan & Identifikasi Media Sumber](#langkah-6--hubungkan--identifikasi-media-sumber)
+11. [Langkah 7 — Physical Imaging RAW/DD](#langkah-7--physical-imaging-rawdd)
+12. [Langkah 8 — Physical Imaging E01](#langkah-8--physical-imaging-e01)
+13. [Langkah 9 — Logical Acquisition AD1](#langkah-9--logical-acquisition-ad1)
+14. [Langkah 10 — Pemeriksaan Awal & Ekspor File](#langkah-10--pemeriksaan-awal--ekspor-file)
+15. [Langkah 11 — Hash Manifest](#langkah-11--hash-manifest)
+16. [Langkah 12 — Salinan Master & Working + Verifikasi](#langkah-12--salinan-master--working--verifikasi)
+17. [Langkah 13 — Finalisasi](#langkah-13--finalisasi)
+18. [Referensi Cepat: Format & Verifikasi](#referensi-cepat-format--verifikasi)
+19. [Struktur Hasil Akhir](#struktur-hasil-akhir)
+20. [Formulir](#formulir)
+21. [Pemecahan Masalah](#pemecahan-masalah)
+22. [Perubahan dari Skrip Asli](#perubahan-dari-skrip-asli)
+23. [Evaluasi & Knowledge Check](#evaluasi--knowledge-check)
+24. [Dasar Hukum & Standar](#dasar-hukum--standar)
  
 ---
  
 ## Prinsip Dasar
  
 | Prinsip | Penerapan dalam panduan ini |
-|-|-|
+|---|---|
 | **Write protection lebih dulu** (aspek kritis Unit 011, KUK 1.5) | Write blocker **dipasang dan aktif sebelum** media sumber dihubungkan. Tanpa itu Windows dapat menulis ke sumber, misalnya metadata volume, *System Volume Information*, atau prompt *format/repair*. |
 | **Cakupan yang tepat** | *Physical imaging* (RAW/E01) mengambil **seluruh blok yang dapat diakses**, termasuk tabel partisi, *slack*, dan *unallocated*. *Logical* (AD1) hanya mengambil objek terpilih. |
 | **Integritas (keutuhan)** | Verifikasi bertingkat: **hash akuisisi** (sumber vs aliran data image), **hash kontainer** (tiap file/segmen), dan **hash salinan** (Original vs Master vs Working). Algoritma utama **SHA-256**, ditambah MD5/SHA-1 bawaan FTK. |
@@ -56,10 +65,40 @@ Panduan *copy-paste* PowerShell + FTK Imager untuk akuisisi **dead / off** (medi
  
 ---
  
+## Arti Label & Simbol
+ 
+Label dan simbol berikut dipakai seragam di seluruh seri panduan akuisisi. Tidak semua label muncul di setiap panduan.
+ 
+| Label di PowerShell | Warna | Arti | Tindakan |
+|---|---|---|---|
+| `[OK]` | Hijau | Pemeriksaan/langkah berhasil | Lanjutkan |
+| `[STOP]` | Merah | Syarat tidak terpenuhi | **Jangan lanjut** sebelum diperbaiki |
+| `[PERINGATAN]` | Kuning | Ada hal yang perlu diperhatikan, proses masih bisa lanjut | Periksa, lalu catat di Berita Acara |
+| `[GAGAL]` | Merah | Satu item gagal diambil, proses tetap berjalan | Catat pesan error-nya |
+| `[LEWATI]` | Kuning | Item tidak tersedia/nonaktif di sistem tersebut | Catat di Berita Acara |
+| `[INFO]` | Cyan | Informasi pendukung | Baca dan catat bila relevan |
+| `[LOG]` | Cyan | Aktivitas tercatat ke log akuisisi | — |
+| `MATCH` / `MISMATCH` | Hijau / Merah | Nilai hash sama / berbeda | `MISMATCH`: jangan hapus/timpa hasil; periksa & dokumentasikan |
+ 
+| Simbol | Arti |
+|---|---|
+| ✏️ | Ubah isian sebelum blok dijalankan |
+| ✅ | Checkpoint: syarat untuk lanjut ke langkah berikutnya |
+| ⏳ | Proses memerlukan waktu; jangan diganggu |
+| 📝 | Catat nilai/hasil di Berita Acara |
+| ⚠️ | Keterbatasan atau risiko yang wajib dipahami |
+| 🔴 | Aspek kritis penilaian/pembuktian |
+| 🔒 | Data rahasia; batasi akses |
+| 💡 | Tips |
+| 📌 | Catatan penting tentang artefak |
+| 🖱️ | Langkah dikerjakan di aplikasi GUI (bukan PowerShell) |
+ 
+---
+ 
 ## Skenario Latihan DF-001
  
 | Item | Keterangan |
-|-|-|
+|---|---|
 | **Dugaan** | Penyalinan dokumen internal perusahaan tanpa izin |
 | **Objek** | Flashdisk **BE-003-USB01**, ditemukan bersama laptop BE-003, sudah terlepas, FAT32 (atau sesuai dataset) |
 | **Dataset** | `Documents`, `Images`, `Notes` (semua fiktif). Beberapa file sengaja dihapus, mis. `confidential.txt`, `draft_laporan.pdf`, `backup_data.zip` |
@@ -69,7 +108,7 @@ Panduan *copy-paste* PowerShell + FTK Imager untuk akuisisi **dead / off** (medi
 **Pemetaan SKKNI Unit 011 (J.62FDG00.011.1):**
  
 | KUK | Kriteria (ringkas) | Langkah di panduan ini |
-|-|-|-|
+|---|---|---|
 | 1.1–1.2 | Akuisisi non-volatile; pastikan kondisi *off* | Persiapan, Langkah 6 |
 | 1.3–1.4 | Identitas media; alternatif bila media tidak dapat dilepas | Langkah 6, Formulir |
 | 1.5 | Pemasangan *write-protect* | **Langkah 5** (aspek kritis) |
@@ -83,21 +122,21 @@ Panduan *copy-paste* PowerShell + FTK Imager untuk akuisisi **dead / off** (medi
  
 **Workstation forensik**
  
-* [ ] Windows 10/11, RAM ≥ 8 GB disarankan, **hak Administrator**.
-* [ ] **FTK Imager** (Exterro/AccessData) terinstal. Hash SHA-256 `FTK Imager.exe` dan versinya **sudah dicatat di kantor/lab** sebagai rujukan.
-* [ ] PowerShell 5.1 atau 7.x (bawaan Windows sudah cukup).
+- [ ] Windows 10/11, RAM ≥ 8 GB disarankan, **hak Administrator**.
+- [ ] **FTK Imager** (Exterro/AccessData) terinstal. Hash SHA-256 `FTK Imager.exe` dan versinya **sudah dicatat di kantor/lab** sebagai rujukan.
+- [ ] PowerShell 5.1 atau 7.x (bawaan Windows sudah cukup).
  
 **Media**
  
-* [ ] **Media sumber**: flashdisk atau virtual disk latihan 1 GB (maksimal 4 GB setelah diuji).
-* [ ] **Media tujuan**: disk **terpisah**, kosong ≥ **32 GB**, file system **NTFS/exFAT**. FAT32 **tidak bisa** menyimpan file ≥ 4 GiB, sehingga RAW satu file dari sumber 4 GB bisa gagal.
-* [ ] Perkiraan kebutuhan ruang ≈ **4 × kapasitas sumber** + cadangan: RAW (1×) + E01 (≤ 1×) + Master E01 (≤ 1×) + Working E01 (≤ 1×) + AD1 + laporan.
+- [ ] **Media sumber**: flashdisk atau virtual disk latihan 1 GB (maksimal 4 GB setelah diuji).
+- [ ] **Media tujuan**: disk **terpisah**, kosong ≥ **32 GB**, file system **NTFS/exFAT**. FAT32 **tidak bisa** menyimpan file ≥ 4 GiB, sehingga RAW satu file dari sumber 4 GB bisa gagal.
+- [ ] Perkiraan kebutuhan ruang ≈ **4 × kapasitas sumber** + cadangan: RAW (1×) + E01 (≤ 1×) + Master E01 (≤ 1×) + Working E01 (≤ 1×) + AD1 + laporan.
  
 **Proteksi & administrasi**
  
-* [ ] *Hardware write blocker* yang sesuai *interface* (USB/SATA/NVMe), **sudah divalidasi** pada media uji (bukan pada BE). Catat merek, model, firmware.
-* [ ] Kamera, label BE, kantong/segel, formulir identifikasi BE, laporan akuisisi, *Chain of Custody*.
-* [ ] Dataset dan *image* cadangan (RAW/E01/AD1 terverifikasi beserta hash rujukan) untuk antisipasi media rusak atau waktu habis.
+- [ ] *Hardware write blocker* yang sesuai *interface* (USB/SATA/NVMe), **sudah divalidasi** pada media uji (bukan pada BE). Catat merek, model, firmware.
+- [ ] Kamera, label BE, kantong/segel, formulir identifikasi BE, laporan akuisisi, *Chain of Custody*.
+- [ ] Dataset dan *image* cadangan (RAW/E01/AD1 terverifikasi beserta hash rujukan) untuk antisipasi media rusak atau waktu habis.
  
 **Topologi akuisisi:**
  
@@ -335,7 +374,7 @@ Write-AcqLog "Automount volume baru dinonaktifkan (mountvol /N)" "Diaktifkan kem
 ### 5c. 🖱️ Pasang hardware write blocker
  
 | # | Tindakan | Keterangan |
-|-|-|-|
+|---|---|---|
 | 1 | **Pilih** | Write blocker sesuai *interface* sumber (USB/SATA/NVMe). Perangkat dan konfigurasinya **sudah tervalidasi**. |
 | 2 | **Uji** | Uji pada **media uji khusus** sebelum praktikum. **Jangan pernah melakukan uji tulis pada BE.** |
 | 3 | **Aktifkan** | Pastikan mode *write-blocking* aktif sesuai manual (lampu/indikator/switch). |
@@ -411,7 +450,7 @@ $SrcBytes = [long]$Src.Size
  
 if ($SourceDisk -eq $SysDisk) { Write-Host "[STOP] Disk $SourceDisk adalah DISK SISTEM workstation!" -ForegroundColor Red } elseif ($SourceDisk -eq $DestDisk) { Write-Host "[STOP] Disk $SourceDisk adalah MEDIA TUJUAN!" -ForegroundColor Red } else { Write-Host "[OK] Disk $SourceDisk bukan disk sistem ($SysDisk) dan bukan media tujuan ($DestDisk)" -ForegroundColor Green }
  
-if ($Src.IsReadOnly) { Write-Host "[INFO] IsReadOnly = True (indikasi pendukung, BUKAN bukti tunggal write blocking)" -ForegroundColor Green } else { Write-Host "[PERHATIAN] IsReadOnly = False. Pastikan proteksi hardware aktif; tidak semua write blocker melaporkan read-only ke OS." -ForegroundColor Yellow }
+if ($Src.IsReadOnly) { Write-Host "[INFO] IsReadOnly = True (indikasi pendukung, BUKAN bukti tunggal write blocking)" -ForegroundColor Cyan } else { Write-Host "[PERINGATAN] IsReadOnly = False. Pastikan proteksi hardware aktif; tidak semua write blocker melaporkan read-only ke OS." -ForegroundColor Yellow }
  
 $FreeBytes = (Get-PSDrive $DestDrive.TrimEnd(':')).Free
 $Need = $SrcBytes * 4 + 2GB
@@ -449,7 +488,7 @@ Write-AcqLog "FTK Imager dibuka" $FTKExe
 **File → Create Disk Image…**
  
 | Layar | Isian | Catatan |
-|-|-|-|
+|---|---|---|
 | Select Source | **Physical Drive** | Mencakup seluruh blok yang dapat diakses |
 | Source Drive | `\\.\PHYSICALDRIVE<nomor $SourceDisk>` | Cocokkan kapasitas, model, serial. **Jangan** pilih disk sistem/tujuan |
 | Create Image → **Add…** → Image Type | **Raw (dd)** | RAW = aliran blok data mentah |
@@ -527,7 +566,7 @@ Write-AcqLog "RAW: verifikasi independen" ("MD5 {0} | SHA1 {1} | SHA256 aliran {
 **File → Create Disk Image… → Physical Drive → (sumber yang sama) → Add… → E01**
  
 | Layar | Isian | Catatan |
-|-|-|-|
+|---|---|---|
 | Source | `\\.\PHYSICALDRIVE<nomor $SourceDisk>` (tetap terproteksi) | Untuk latihan, RAW dan E01 dibuat dari sumber yang sama |
 | Image Type | **E01** | Format EWF: metadata kasus, hash tersimpan, *checksum* per *chunk*, kompresi *lossless* |
 | Evidence Item Information | Case `DF-001`, Evidence `BE-003-USB01`, Examiner, Notes | Tersimpan **di dalam** image E01 |
@@ -604,7 +643,7 @@ AD1 dibuat **dari image RAW yang telah diverifikasi**, bukan dari BE asli. Denga
 **File → Add Evidence Item… → Image File →** pilih `02_RAW\BE-003-USB01_RAW.001` (segmen pertama).
  
 | Objek pada Evidence Tree | Pilihan | Alasan |
-|-|-|-|
+|---|---|---|
 | `Documents` | ✅ Dipilih | Relevan dengan dugaan penyalinan dokumen |
 | `Notes` | ✅ Dipilih | Relevan |
 | `Images` | ❌ Tidak | Di luar ruang lingkup latihan |
@@ -617,7 +656,7 @@ Klik kanan tiap objek terpilih → **Add to Custom Content Image (AD1)** (nama m
 **File → Create Custom Content Image…** (atau opsi ekspor yang tersedia)
  
 | Isian | Nilai |
-|-|-|
+|---|---|
 | Case / Evidence | `DF-001` / `BE-003-USB01` |
 | Destination | `E:\DF-001\BE-003-USB01\04_AD1` |
 | Filename | `BE-003-USB01_LOGICAL` |
@@ -651,7 +690,7 @@ Gunakan **salinan image terverifikasi** (E01 atau RAW), bukan BE asli.
 ### 10a. 🖱️ Buka image di FTK Imager
  
 | # | Tindakan | Yang diperiksa/dicatat |
-|-|-|-|
+|---|---|---|
 | 1 | **File → Add Evidence Item → Image File** | Pilih `.E01` (segmen awal); pastikan seluruh segmen ada di folder yang sama |
 | 2 | **Evidence Tree** | Partisi, *file system* (mis. FAT32), `[root]`, direktori `Documents`/`Images`/`Notes`, `[unallocated]` |
 | 3 | **File List** | Nama, ukuran, status (*Active*/*Deleted*), metadata waktu yang tersedia |
@@ -699,14 +738,14 @@ $Exp | Group-Object Nama | Where-Object Count -gt 1 | ForEach-Object {
     if (@($_.Group.SHA256 | Select-Object -Unique).Count -eq 1) { Write-Host "[MATCH]    $($_.Name) (E01 = AD1)" -ForegroundColor Green }
     else { Write-Host "[MISMATCH] $($_.Name) -> periksa & dokumentasikan" -ForegroundColor Red }
 }
-$Exp | Where-Object Kesesuaian -eq 'TIDAK SESUAI' | ForEach-Object { Write-Host "[PERHATIAN] $($_.Nama): ekstensi tidak sesuai signature ($($_.Terdeteksi))" -ForegroundColor Yellow }
+$Exp | Where-Object Kesesuaian -eq 'TIDAK SESUAI' | ForEach-Object { Write-Host "[PERINGATAN] $($_.Nama): ekstensi tidak sesuai signature ($($_.Terdeteksi))" -ForegroundColor Yellow }
 Write-AcqLog "Pemeriksaan awal & ekspor" "$(@($Exp).Count) file diekspor & di-hash"
 ```
  
 **Tabel *file signature*** (byte awal; **bukan** identifikasi format yang mutlak):
  
 | Format | Byte awal (hex) |
-|-|-|
+|---|---|
 | PDF | `25 50 44 46 2D` (`%PDF-`) |
 | JPEG | `FF D8 FF` |
 | PNG | `89 50 4E 47 0D 0A 1A 0A` |
@@ -746,9 +785,9 @@ Write-AcqLog "Hash manifest dibuat" "SHA256 manifest: $((Get-FileHash "$Case\05_
  
 ## Langkah 12 — Salinan Master & Working + Verifikasi
  
-* **Master** = salinan arsip; penyimpanan aman, akses terbatas, **tidak dibuka/dianalisis**.
-* **Working** = salinan untuk pemeriksaan di laboratorium.
-* Image set utama dalam simulasi ini adalah **E01** (seluruh segmen + laporan).
+- **Master** = salinan arsip; penyimpanan aman, akses terbatas, **tidak dibuka/dianalisis**.
+- **Working** = salinan untuk pemeriksaan di laboratorium.
+- Image set utama dalam simulasi ini adalah **E01** (seluruh segmen + laporan).
  
 > 💡 Idealnya Master disimpan di **media terpisah**. Untuk itu, ubah `$MasterRoot` ke drive lain, mis. `"F:\$CaseID\$BEID\Master"`.
  
@@ -853,7 +892,7 @@ Write-Host "--- SHA-256 hash_manifest.csv ---" -ForegroundColor Cyan
 ### RAW vs E01 vs AD1
  
 | Aspek | RAW/DD | E01 | AD1 |
-|-|-|-|-|
+|---|---|---|---|
 | Seluruh blok terbaca | Ya | Ya | Tidak |
 | Tabel partisi / *slack* | Dapat tercakup | Dapat tercakup | Umumnya tidak |
 | *Unallocated* / *deleted* | Berpotensi tercakup | Berpotensi tercakup | Terbatas |
@@ -867,7 +906,7 @@ Write-Host "--- SHA-256 hash_manifest.csv ---" -ForegroundColor Cyan
 ### Tiga tingkat verifikasi
  
 | Tingkat | Yang dibandingkan | Di panduan ini |
-|-|-|-|
+|---|---|---|
 | **Acquisition verification** | Hash data yang dibaca dari sumber ↔ hash aliran data image | Verify FTK + `RAW_stream_verification.csv` + `RAW_vs_E01_crosscheck.csv` |
 | **Container hashing** | Hash tiap file/segmen kontainer, untuk pemantauan integritas | `RAW_SHA256.csv`, `E01_SHA256.csv`, `AD1_SHA256.csv`, `hash_manifest.csv` |
 | **Copy verification** | Original ↔ Master ↔ Working | `Copy_Verification.csv` |
@@ -877,7 +916,7 @@ Write-Host "--- SHA-256 hash_manifest.csv ---" -ForegroundColor Cyan
 *Asumsi: algoritma sama, sumber stabil, cakupan identik.*
  
 | Objek A | Objek B | Ekspektasi | Alasan |
-|-|-|-|-|
+|---|---|---|---|
 | Data disk sumber | Data RAW utuh (aliran) | **Identik** | RAW = salinan bit-per-bit |
 | Data disk sumber | Data disk yang didekode dari E01 | **Identik** | Kompresi E01 *lossless* |
 | Data RAW utuh | **File** kontainer E01 | Umumnya **berbeda** | E01 berisi header, metadata, *checksum*, data terkompresi |
@@ -922,7 +961,7 @@ E:\DF-001\BE-003-USB01\
 ### Identifikasi barang bukti (isi **sebelum** koneksi, sertakan referensi foto)
  
 | Parameter | Hasil | Parameter | Hasil |
-|-|-|-|-|
+|---|---|---|---|
 | Case ID | | Evidence ID | |
 | Petugas | | Tanggal / waktu | |
 | Jenis media | | Merek / model | |
@@ -934,7 +973,7 @@ E:\DF-001\BE-003-USB01\
 ### Laporan akuisisi — proses (satu laporan per format: RAW, E01, AD1)
  
 | Parameter | Hasil | Parameter | Hasil |
-|-|-|-|-|
+|---|---|---|---|
 | Metode / format | | Tools dan versi | |
 | Write blocker / versi | | Status proteksi | |
 | Media sumber / tujuan | | Nama file / segmen | |
@@ -946,7 +985,7 @@ E:\DF-001\BE-003-USB01\
 ### Laporan akuisisi — verifikasi
  
 | Parameter | Hasil | Parameter | Hasil |
-|-|-|-|-|
+|---|---|---|---|
 | Algoritma hash | | Objek / cakupan | |
 | Acquisition hash | | Verification hash | |
 | Hasil perbandingan | | Hash kontainer / segmen | |
@@ -956,7 +995,7 @@ E:\DF-001\BE-003-USB01\
 ### Acquisition log (contoh; isi dengan waktu aktual dari `acquisition_log.csv`)
  
 | Waktu | Aktivitas | Hasil |
-|-|-|-|
+|---|---|---|
 | 10.35 | Identifikasi dan write protection | Foto, label, status proteksi |
 | 10.45 | RAW acquisition + verify | RAW image dan log |
 | 11.00 | E01 acquisition + verify | E01 set dan log |
@@ -968,7 +1007,7 @@ E:\DF-001\BE-003-USB01\
 ### Chain of custody (contoh)
  
 | Waktu | Evidence ID | Dari → Kepada | Aktivitas |
-|-|-|-|-|
+|---|---|---|---|
 | 10.35 | BE-003-USB01 | Custodian → Petugas A | Penyerahan media |
 | 11.45 | BE-003-USB01 | Petugas A → Custodian | Pengembalian asli |
 | 11.50 | BE-003-USB01-E01-M | Petugas A → Custodian | Simpan master |
@@ -977,7 +1016,7 @@ E:\DF-001\BE-003-USB01\
 ### Alternatif write protection
  
 | Ketersediaan | Pendekatan |
-|-|-|
+|---|---|
 | Hardware write blocker | **Utama.** Media fisik; *interface* dan konfigurasi tervalidasi |
 | Software write blocker | Hanya mekanisme yang **telah diuji/divalidasi** (lihat catatan di bawah) |
 | Keduanya tidak tersedia | Virtual disk latihan *read-only* dari hypervisor; **simulasi** (pisahkan dari penilaian aspek kritis) |
@@ -990,7 +1029,7 @@ E:\DF-001\BE-003-USB01\
 ## Pemecahan Masalah
  
 | Gejala | Penyebab umum | Solusi |
-|-|-|-|
+|---|---|---|
 | Media sumber tidak terdeteksi (6a: `[STOP]`) | Koneksi, daya, *interface*, kompatibilitas write blocker | Periksa sesuai prosedur dan manual write blocker; catat |
 | Windows meminta *format* / *scan and fix* | Volume tidak dikenali / FS rusak | **Cancel.** Jangan *format/initialize/repair* sumber. Catat di Berita Acara |
 | FTK tidak menampilkan *Physical Drive* | Tidak berjalan sebagai Admin / driver | Buka FTK dari PowerShell Admin (`Start-Process $FTKExe`); periksa driver |
@@ -1009,10 +1048,10 @@ E:\DF-001\BE-003-USB01\
  
 ---
  
-## Perbaikan dari Skrip Modul
+## Perubahan dari Skrip Asli
  
-| # | Skrip modul | Versi ini | Alasan |
-|-|-|-|-|
+| # | Skrip asli (Modul 2B) | Versi ini | Alasan |
+|---|---|---|---|
 | 1 | Banyak *backtick* (`` ` ``) untuk lanjut baris | Tanpa *backtick*; baris dipotong setelah `\|` | *Backtick* rawan gagal saat di-*paste* bila ada spasi tersembunyi |
 | 2 | `$Case` dan variabel tersebar di beberapa slide | Satu blok variabel + pemeriksaan awal (Langkah 2a) | Konsisten; mudah dilanjutkan bila jendela tertutup |
 | 3 | Tanpa cek Admin, *file system*, dan ruang tujuan | Ada pemeriksaan otomatis `[OK]/[STOP]` | Mencegah akuisisi gagal di tengah jalan; FAT32 tidak memuat file ≥ 4 GiB |
@@ -1034,7 +1073,7 @@ E:\DF-001\BE-003-USB01\
 **Rubrik keterampilan (100 poin; ambang internal 75/100 dan aspek kritis wajib terpenuhi):**
  
 | Indikator | Bobot | Indikator | Bobot |
-|-|-|-|-|
+|---|---|---|---|
 | Identifikasi / dokumentasi | 10 | Logical AD1 | 10 |
 | Media tujuan | 5 | Hashing / verifikasi | 15 |
 | **Write protection (kritis)** | **20** | Pemeriksaan awal | 5 |
@@ -1056,18 +1095,16 @@ E:\DF-001\BE-003-USB01\
  
 ## Dasar Hukum & Standar
  
-* **UU ITE** (UU No. 11/2008 jo. UU No. 19/2016 jo. UU No. 1/2024):
-  * **Pasal 5**: informasi/dokumen elektronik dan hasil cetaknya merupakan alat bukti hukum yang sah.
-  * **Pasal 6**: sah sepanjang dapat diakses, ditampilkan, **dijamin keutuhannya**, dan dapat dipertanggungjawabkan. Panduan ini memenuhinya melalui *write protection*, verifikasi hash bertingkat, verifikasi salinan, dan *audit trail*.
-* **SKKNI — Kepmenaker No. 47 Tahun 2022** (Forensik Digital): **Unit 007** (pengumpulan, pelabelan, kondisi *off*; hlm. cetak 40–43) dan **Unit 011** (akuisisi non-volatile: *write-protect*, imaging dengan *tools* tervalidasi, verifikasi hash, penyimpanan & salinan; hlm. cetak 57–61).
-* **SNI ISO/IEC 27037:2014**: pedoman identifikasi, pengumpulan, akuisisi, dan preservasi bukti digital (*auditability, repeatability, reproducibility, justifiability*).
-* **NIST CFTT** (*Computer Forensics Tool Testing*): metodologi dan hasil uji *disk imaging tools* dan *write blocker*.
-* **NIST SP 800-86**: *Guide to Integrating Forensic Techniques into Incident Response*.
-* **NIST FIPS 180-4**: standar SHA-1/SHA-256 (*Secure Hash Standard*).
-* **Exterro FTK Imager**: dokumentasi *tools* (exterro.com/digital-forensics-software/ftk-imager).
-* **Microsoft PowerShell `Get-FileHash`**: learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash
+- **UU ITE** (UU No. 11/2008 jo. UU No. 19/2016 jo. UU No. 1/2024) — **Pasal 5**: informasi/dokumen elektronik dan hasil cetaknya merupakan alat bukti hukum yang sah; **Pasal 6**: sah sepanjang dapat diakses, ditampilkan, **dijamin keutuhannya**, dan dapat dipertanggungjawabkan → dipenuhi melalui *write protection*, verifikasi hash bertingkat, verifikasi salinan, dan *audit trail*.
+- **SKKNI — Kepmenaker No. 47 Tahun 2022** (Forensik Digital) — **Unit 007** (pengumpulan, pelabelan, kondisi *off*; hlm. cetak 40–43) dan **Unit 011** (akuisisi non-volatile: *write-protect*, imaging dengan *tools* tervalidasi, verifikasi hash, penyimpanan & salinan; hlm. cetak 57–61).
+- **SNI ISO/IEC 27037:2014** (adopsi ISO/IEC 27037:2012) — Pedoman identifikasi, pengumpulan, akuisisi, dan preservasi bukti digital (prinsip *relevance, reliability, sufficiency*; *auditability, repeatability, reproducibility, justifiability*).
+- **NIST CFTT** — *Computer Forensics Tool Testing*: metodologi dan hasil uji *disk imaging tools* dan *write blocker*.
+- **NIST SP 800-86** — *Guide to Integrating Forensic Techniques into Incident Response*.
+- **NIST FIPS 180-4** — *Secure Hash Standard* (SHA-1/SHA-256).
+- **Exterro FTK Imager** — dokumentasi *tools* (exterro.com/digital-forensics-software/ftk-imager).
+- **Microsoft PowerShell `Get-FileHash`** — learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash
  
 ---
  
-*Dokumen ini adalah panduan teknis praktikum/lapangan untuk praktik dasar dan bukan prosedur resmi yang lengkap. Prosedur administrasi penyidikan (surat perintah, penyitaan, berita acara) tetap mengikuti ketentuan dan SOP yang berlaku di satuan masing-masing.*
+*Dokumen ini adalah panduan teknis lapangan dan bukan pengganti prosedur resmi. Prosedur administrasi penyidikan (surat perintah, penyitaan, berita acara) tetap mengikuti ketentuan dan SOP yang berlaku di satuan masing-masing.*
  
